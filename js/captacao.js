@@ -33,8 +33,8 @@
   // Suas próprias visitas: abra /?eu=1 uma vez em cada aparelho.
   if (params.has('eu')) ls.set('ma_eu', '1');
 
-  // 2. A captação só liga no domínio próprio (ou com ?teste-captacao para testar).
-  const ativo = /(^|\.)ess\.dev\.br$/i.test(location.hostname) || params.has('teste-captacao');
+  // 2. A captação só liga no Cloudflare (domínio próprio ou endereço .pages.dev), ou com ?teste-captacao.
+  const ativo = /(^|\.)(ess\.dev\.br|portfolio-ess-9uu\.pages\.dev)$/i.test(location.hostname) || params.has('teste-captacao');
   if (!ativo) return;
   const ignorar = ls.get('ma_eu') === '1';
 
