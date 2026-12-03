@@ -416,6 +416,7 @@
     galleryCount = (p.imagens || []).length;
     drawerBody.innerHTML = caseHTML(p);
     renderIcons(drawerBody);
+    document.dispatchEvent(new CustomEvent('caso:aberto', { detail: { id: p.id || String(index), titulo: p.titulo, corpo: drawerBody } }));
     drawerBody.scrollTop = 0;
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
