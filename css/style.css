@@ -607,3 +607,12 @@ html.is-loading [data-hero-fade] { opacity: 0; }
 }
 .steps li, .steps li + li, .steps li:nth-child(n) { padding: 1.6rem 1.5rem; margin-top: 0; }
 @media (max-width: 860px) { .hero__photo { max-width: 300px; } }
+
+/* Para quem é: lista com linhas finas (padrão G4) */
+.fit { background: var(--paper); }
+.checklist { border-top: 1px solid var(--ink); max-width: 900px; }
+.checklist li { display: flex; gap: .9rem; align-items: flex-start; padding: 1rem .2rem; border-bottom: 1px solid var(--line-2); font-size: 1.04rem; color: var(--text); }
+.checklist li i { margin-top: .25rem; color: var(--gold); }
+.checklist li i svg { width: 1.1em; height: 1.1em; stroke-width: 2.5; }
+.fit + .method { padding-top: 0; }
+.fit { border-bottom: 0; }
