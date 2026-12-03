@@ -64,18 +64,10 @@
     const d = (p.destaques || []).map((m) => `<div class="metric"><strong>${esc(m.valor)}</strong><span>${esc(m.rotulo)}</span></div>`).join('');
     const isFirst = i === 0;
     return `
-      <article class="project-card spotlight${isFirst ? ' is-active' : ''}" data-slide="${i}" ${isFirst ? '' : 'aria-hidden="true"'}>
-        <div class="project-card__visual${p.visual === 'papeis' ? '' : ' project-card__visual--solo'}" aria-hidden="true">
-          ${p.visual === 'papeis' ? `<div class="papers">
-            <div class="paper"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="paper"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="paper"><i></i><i></i><i></i><i></i><i></i></div>
-          </div>` : ''}
-          <div class="browser">
-            <div class="browser__bar"><span></span><span></span><span></span><em>${esc(p.id || '')}</em></div>
-            ${cardShots(p).length ? `<div class="browser__shots">${cardShots(p).map((src, k) => `<img src="${esc(src)}" alt="" loading="lazy" width="1280" height="720"${k === 0 ? ' class="is-on"' : ''} />`).join('')}</div>` : ''}
-          </div>
-          ${(p.chipsCapa || []).slice(0, 2).map((c, k) => `<span class="chip-float chip-float--${k + 1}">${icon(c.icone || 'check')} ${esc(c.texto)}</span>`).join('')}
+      <article class="project-card${isFirst ? ' is-active' : ''}" data-slide="${i}" ${isFirst ? '' : 'aria-hidden="true"'}>
+        <div class="project-card__visual" aria-hidden="true">
+          <span class="fig-label">Fig. ${String((DATA.projetos || []).length - i).padStart(2, '0')} · ${esc(p.id || '')}</span>
+          ${cardShots(p).length ? `<div class="browser"><div class="browser__shots">${cardShots(p).map((src, k) => `<img src="${esc(src)}" alt="" loading="lazy" width="1280" height="720"${k === 0 ? ' class="is-on"' : ''} />`).join('')}</div></div>` : ''}
         </div>
         <div class="project-card__body">
           <div class="feat__meta">
@@ -88,7 +80,7 @@
           <div class="feat__foot">
             <div class="tech-mini">${(p.tecnologias || []).slice(0, 8).map((t) => `<span>${esc(t)}</span>`).join('')}</div>
             <div class="feat__btns">
-              <button type="button" class="btn btn--primary" data-open-case="${i}">Conhecer o projeto ${icon('arrow-up-right')}</button>
+              <button type="button" class="btn btn--primary" data-open-case="${i}">Ver o case completo ${icon('arrow-right')}</button>
               ${linksHTML(p)}
             </div>
           </div>
@@ -589,7 +581,7 @@
       }, { passive: true });
 
       const hero = $('.hero'), spot = $('.hero__spot');
-      hero.addEventListener('pointermove', (e) => {
+      if (hero && spot) hero.addEventListener('pointermove', (e) => {
         const r = hero.getBoundingClientRect();
         spot.style.setProperty('--sx', `${((e.clientX - r.left) / r.width) * 100}%`);
         spot.style.setProperty('--sy', `${((e.clientY - r.top) / r.height) * 100}%`);
@@ -627,6 +619,13 @@
       const menuOpen = $('#menu-mobile').classList.contains('is-open');
       nav.classList.toggle('is-hidden', !menuOpen && y > lastY && y > 400);
       lastY = y;
+      const ctaBar = $('#cta-bar');
+      if (ctaBar) {
+        const heroEnd = $('.hero') ? $('.hero').offsetHeight - 80 : 600;
+        const contact = $('#contato');
+        const inContact = contact && contact.getBoundingClientRect().top < window.innerHeight * 0.8;
+        ctaBar.classList.toggle('is-visible', y > heroEnd && !inContact);
+      }
       const max = document.documentElement.scrollHeight - window.innerHeight;
       bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
     };
@@ -640,7 +639,7 @@
         links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === '#' + en.target.id));
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['sobre', 'experiencia', 'projetos', 'stack', 'contato'].forEach((id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    ['metodo', 'projetos', 'experiencia', 'sobre', 'contato'].forEach((id) => { const s = document.getElementById(id); if (s) io.observe(s); });
   }
 
   /* ---------- Tilt 3D nos cards do Bento ---------- */
@@ -707,77 +706,20 @@
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // Lenis: rolagem suave
-    if (typeof window.Lenis !== 'undefined') {
-      lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
-      gsap.ticker.lagSmoothing(0);
-    }
+    // Entrada discreta: só um fade curto, sem efeitos chamativos
+    gsap.from('[data-hero-fade]', { y: 12, opacity: 0, duration: 0.7, stagger: 0.06, ease: 'power2.out' });
 
-    // HERO: entrada
-    const title = $('[data-split]');
-    splitWords(title, 'w');
-    $$('.text-gradient', title).forEach((g) => g.classList.add('is-split'));
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    tl.from('.nav', { y: -30, opacity: 0, duration: 1 }, 0)
-      .from('.hero__title .w > span', { yPercent: 115, duration: 1.3, stagger: 0.06 }, 0.15)
-      .from('[data-hero-fade]', { y: 26, opacity: 0, duration: 1.1, stagger: 0.1 }, 0.55)
-      .from('.scroll-hint', { opacity: 0, duration: 1 }, 1.2);
-
-    // HERO: parallax ao sair
-    gsap.to('.hero__content', {
-      yPercent: -12, opacity: 0.2, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
-    });
-
-    // SOBRE: headline acende palavra por palavra (estilo Apple)
-    $$('[data-scrub-words]').forEach((el) => {
-      splitWords(el, 'sw');
-      gsap.fromTo($$('.sw', el), { opacity: 0.14 }, {
-        opacity: 1, stagger: 0.08, ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 45%', scrub: true }
-      });
-    });
-
-    // Revelações genéricas
     $$('[data-reveal]').forEach((el) => {
-      gsap.from(el, { y: 36, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' } });
+      gsap.from(el, { y: 14, opacity: 0, duration: 0.6, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
     });
     $$('[data-reveal-group]').forEach((group) => {
-      gsap.from(group.children, { y: 36, opacity: 0, duration: 1, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: group, start: 'top 88%' } });
+      gsap.from(group.children, { y: 14, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'power2.out', scrollTrigger: { trigger: group, start: 'top 90%' } });
     });
-    ['#stack-grid', '#edu-grid', '#numbers-grid', '#dep-grid'].forEach((sel) => {
+    ['#stack-grid', '#edu-grid', '#dep-grid'].forEach((sel) => {
       const items = $$(sel + ' [data-reveal-item]');
       if (!items.length) return;
-      gsap.from(items, { y: 40, opacity: 0, duration: 1, stagger: 0.09, ease: 'expo.out', scrollTrigger: { trigger: sel, start: 'top 85%' } });
+      gsap.from(items, { y: 14, opacity: 0, duration: 0.6, stagger: 0.05, ease: 'power2.out', scrollTrigger: { trigger: sel, start: 'top 90%' } });
     });
-
-    // Foto: leve parallax interno
-    const photo = $('.about__photo-frame img');
-    if (photo) gsap.fromTo(photo, { scale: 1.12, yPercent: -4 }, { scale: 1, yPercent: 4, ease: 'none', scrollTrigger: { trigger: '.about__photo', start: 'top bottom', end: 'bottom top', scrub: true } });
-
-    // TIMELINE: linha de progresso + itens
-    gsap.to('.timeline__progress span', {
-      scaleY: 1, ease: 'none',
-      scrollTrigger: { trigger: '.timeline', start: 'top 70%', end: 'bottom 60%', scrub: true }
-    });
-    $$('[data-timeline-item]').forEach((item) => {
-      gsap.from($('.timeline__card', item), { x: 50, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: item, start: 'top 85%' } });
-      ScrollTrigger.create({ trigger: item, start: 'top 65%', onEnter: () => item.classList.add('is-active'), onLeaveBack: () => item.classList.remove('is-active') });
-    });
-
-    // PROJETOS: a tela do primeiro projeto "acende" ao rolar (e os papéis viram digital, se houver)
-    const feat = $('.project-card');
-    if (feat && $('.browser', feat)) {
-      const papers = $$('.paper', feat);
-      const ftl = gsap.timeline({ scrollTrigger: { trigger: '#showcase', start: 'top 75%', end: 'center 45%', scrub: 1 } });
-      if (papers.length) ftl.fromTo(papers, { x: 0, opacity: 1 }, { x: (i) => 120 + i * 40, y: (i) => -10 + i * 8, rotate: 0, scale: 0.55, opacity: 0, stagger: 0.12, ease: 'power2.in' }, 0);
-      ftl.from($('.browser', feat), { opacity: 0.35, filter: 'grayscale(1) brightness(.6)', ease: 'none' }, 0);
-      const chips = $$('.chip-float', feat);
-      if (chips.length) ftl.from(chips, { y: 18, opacity: 0, scale: 0.9, stagger: 0.15, ease: 'back.out(2)' }, 0.35);
-    }
-    gsap.from('.showcase__list li', { x: 30, opacity: 0, duration: 1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '#showcase', start: 'top 80%' } });
 
     // NÚMEROS: contagem
     $$('[data-count]').forEach((n) => {
@@ -790,9 +732,6 @@
         onUpdate: () => (n.textContent = Math.round(obj.v))
       });
     });
-
-    // CONTATO: fundo pulsa ao entrar
-    gsap.from('.contact__bg', { scale: 1.25, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'top 30%', scrub: true } });
 
     // Recalcula após imagens/fontes carregarem
     window.addEventListener('load', () => ScrollTrigger.refresh());
@@ -822,8 +761,6 @@
     cardScreens();
     photoCarousel();
     navOnScroll();
-    tilt();
-    magnetic();
     animations();
     deepLink();
   }
