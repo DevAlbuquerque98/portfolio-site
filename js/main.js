@@ -403,8 +403,8 @@
       </section>` : ''}
 
       <footer class="case__foot">
-        <span>Quer saber mais sobre este projeto?</span>
-        <a class="link-arrow" href="${waLink()}" target="_blank" rel="noopener">Fale comigo ${icon('arrow-up-right')}</a>
+        <span>Sua empresa tem um problema parecido?</span>
+        <a class="btn btn--primary" href="${waLink()}" target="_blank" rel="noopener">Falar no WhatsApp ${icon('arrow-right')}</a>
       </footer>`;
   }
 
