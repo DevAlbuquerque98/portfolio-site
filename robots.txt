@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio.ess.dev.br/sitemap.xml
+Sitemap: https://ess.dev.br/sitemap.xml
