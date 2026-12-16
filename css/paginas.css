@@ -72,6 +72,7 @@
 .segs a:hover { border-color: var(--gold); }
 .segs strong { display: block; color: var(--ink); font-size: 1.02rem; }
 .segs span { font-size: .88rem; color: var(--muted); }
+.segs a.segs__outro { grid-column: 1 / -1; border-style: dashed; }
 .segs__cta { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; align-items: center; }
 
 /* ==========================================================================
@@ -84,6 +85,7 @@
 .dg-main h2 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); }
 .dg-sub { color: var(--muted); margin-top: .3rem; }
 
+.dg-n--outro { grid-column: 1 / -1; border-style: dashed !important; }
 .dg-nichos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; margin-top: 1.2rem; }
 .dg-n { display: flex; gap: .9rem; align-items: center; text-align: left; background: var(--card); border: 1px solid var(--line); padding: 1rem 1.1rem; min-height: 76px; transition: border-color .2s; }
 .dg-n:hover { border-color: var(--line-2); }

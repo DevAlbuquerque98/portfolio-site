@@ -52,6 +52,7 @@ const PAGINAS_LINK = [
   ['/solucoes/consultorias-de-telecom/', 'Consultorias de telecom'],
   ['/solucoes/confeitarias/', 'Confeitarias e cafés'],
   ['/solucoes/engenharia-e-arquitetura/', 'Engenharia e arquitetura'],
+  ['/solucoes/outros-segmentos/', 'Outros segmentos (qualquer empresa)'],
 ];
 
 const HEAD = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' };

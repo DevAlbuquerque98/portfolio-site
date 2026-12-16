@@ -503,6 +503,66 @@ window.DIAG = {
           perguntas: [['Os arquivos de cada projeto ficam organizados com versão?', 'Versão errada enviada ao órgão vira exigência.'], ['Você controla as ARTs e RRTs de cada projeto?', 'ART esquecida deixa responsabilidade aberta.'], ['Os documentos do cliente ficam no projeto, não no e-mail?', 'Procurar documento em e-mail toma horas.'], ['Existe cópia de segurança automática?', 'Sem backup, um problema no computador apaga anos de trabalho.'], ['A equipe acessa os arquivos de fora do escritório?', 'Sem acesso, o trabalho para quando alguém está fora.']]
         }
       ]
+    },
+    /* ------------------------------------------------------------------ */
+    {
+      id: 'outro', nome: 'Outro tipo de empresa', sub: 'Comércio, serviços ou indústria', sua: 'sua empresa', da: 'da empresa',
+      pagina: '/solucoes/outros-segmentos/', outro: true,
+      icone: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M17.5 14v7M14 17.5h7"/>',
+      setores: [
+        {
+          id: 'financeiro', nome: 'Financeiro', sub: 'Pagar, receber e resultado', destaque: true,
+          titulo: 'O financeiro da sua empresa, numa tela só.',
+          lead: 'Contas a pagar, a receber e o resultado de cada mês, sem planilha solta e sem surpresa no caixa.',
+          hoje: [['Contas anotadas em planilha ou caderno', 'Vencimento esquecido'], ['Cobrança feita quando alguém lembra', 'Dinheiro parado'], ['Pagamentos sem categoria', 'Não sabe onde vai o dinheiro'], ['Extrato conferido à mão', 'Horas perdidas'], ['Resultado só quando o contador manda', 'Decisão atrasada']],
+          sistema: [['Contas lançadas com vencimento e categoria', 'Alerta antes de vencer'], ['Cobrança automática ao cliente', 'Recebe em dia'], ['Gastos por centro de custo', 'Sabe onde cortar'], ['Conciliação com o banco', 'Fechamento rápido'], ['Resultado do mês em tempo real', 'Decide no dia']],
+          kpis: [['Recebido em novembro', 'R$ 184 mil', '↑ 8% sobre outubro', 'up'], ['A receber em 30 dias', 'R$ 212 mil', '96 títulos', ''], ['A pagar em 30 dias', 'R$ 141 mil', '58 contas', ''], ['Em atraso', 'R$ 9,6 mil', '7 clientes', 'dn']],
+          grafico: { titulo: 'Entradas e saídas, últimos 6 meses', a: [148, 156, 151, 166, 170, 184], b: [122, 128, 131, 129, 138, 141], la: 'Entradas', lb: 'Saídas' },
+          lado: { titulo: 'Para onde vai o dinheiro', itens: [['Fornecedores', '38% das saídas', 76], ['Equipe', '31% das saídas', 62], ['Aluguel e estrutura', '17% das saídas', 34], ['Despesas sem categoria', '14% das saídas', 28, true]] },
+          lista: { titulo: 'Próximos vencimentos', cols: ['Conta', 'Tipo', 'Valor'], linhas: [['Fornecedor principal', 'A pagar', 'R$ 18.400', 'Hoje', 'a'], ['Cliente Alfa', 'A receber', 'R$ 12.700', 'Sexta', 'p'], ['Aluguel', 'A pagar', 'R$ 6.500', 'Pago', 'ok']] },
+          ganhos: [['Caixa sem surpresa', 'Os próximos 30 dias de entradas e saídas à vista.'], ['Recebe em dia', 'Cobrança sai sozinha, sem constrangimento.'], ['Sabe onde cortar', 'Cada gasto com categoria e centro de custo.'], ['Decide com número', 'Resultado do mês sem esperar o contador.']],
+          perguntas: [['Você sabe hoje quanto entra nos próximos 30 dias?', 'O caixa futuro não está à vista: cada compra vira aposta.'], ['Pagar e receber ficam no mesmo lugar, sem planilhas soltas?', 'Planilhas soltas atrasam o fechamento e abrem espaço para erro.'], ['A cobrança dos clientes sai sem depender de alguém lembrar?', 'Cobrança manual deixa dinheiro parado na mão do cliente.'], ['Você sabe para onde vai cada real que sai?', 'Gasto sem categoria esconde onde dá para economizar.'], ['Você vê o resultado do mês antes do contador mandar?', 'Resultado atrasado significa decidir com número velho.']]
+        },
+        {
+          id: 'comercial', nome: 'Comercial e clientes', sub: 'Orçamentos, vendas e follow-up',
+          titulo: 'Do primeiro contato à venda fechada, sem perder ninguém.',
+          lead: 'Cada pedido de orçamento registrado, proposta rápida e lembrete de retorno para não esfriar.',
+          hoje: [['Pedido chega pelo WhatsApp', 'Sem registro'], ['Orçamento montado do zero', 'Cliente esfria'], ['Retorno quando alguém lembra', 'Venda perdida'], ['Histórico do cliente na cabeça do vendedor', 'Sai o vendedor, sai o cliente'], ['Não sabe de onde vêm as vendas', 'Investe no canal errado']],
+          sistema: [['Todo contato registrado com origem', 'Funil completo'], ['Orçamento por modelo e tabela', 'Sai no mesmo dia'], ['Lembrete de follow-up', 'Nenhum esquecido'], ['Histórico completo de cada cliente', 'Atendimento sem recomeçar'], ['Vendas por canal e vendedor', 'Investe no que traz resultado']],
+          kpis: [['Contatos em novembro', '142', '↑ 12% sobre outubro', 'up'], ['Orçamentos enviados', '88', 'Tempo médio: 4 horas', 'up'], ['Vendas fechadas', '31', 'Taxa de 35%', 'up'], ['Sem retorno há 7 dias', '17', 'Fazer follow-up', 'dn']],
+          grafico: { titulo: 'Orçamentos e vendas fechadas', a: [62, 70, 66, 74, 80, 88], b: [20, 23, 22, 26, 28, 31], la: 'Orçamentos', lb: 'Vendas' },
+          lado: { titulo: 'Vendas por origem', itens: [['Indicação', '11 vendas', 70], ['Instagram', '9 vendas', 58], ['Google', '7 vendas', 45], ['Sem origem registrada', '4 vendas', 26, true]] },
+          lista: { titulo: 'Orçamentos em aberto', cols: ['Cliente', 'Produto ou serviço', 'Valor'], linhas: [['Mariana S.', 'Pacote mensal', 'R$ 2.400', 'Follow-up', 'a'], ['Grupo Norte', 'Projeto completo', 'R$ 14.800', 'Analisando', 'p'], ['Loja Centro', 'Serviço avulso', 'R$ 1.150', 'Fechado', 'ok']] },
+          ganhos: [['Nenhum cliente esquecido', 'Lembrete de retorno para cada orçamento.'], ['Proposta no mesmo dia', 'Modelo pronto com a sua tabela.'], ['O cliente é da empresa', 'Histórico fica no sistema, não na cabeça de alguém.'], ['Investe no canal certo', 'Sabe de onde vem cada venda.']],
+          perguntas: [['Todo pedido de orçamento fica registrado num só lugar?', 'Pedido sem registro some no WhatsApp.'], ['O orçamento sai de um modelo, no mesmo dia?', 'Orçamento demorado perde para o concorrente.'], ['Existe lembrete de retorno para cada orçamento em aberto?', 'Orçamento sem follow-up esfria e morre.'], ['O histórico de cada cliente fica no sistema, não com o vendedor?', 'Se a pessoa sai, o relacionamento vai junto.'], ['Você sabe de qual canal vem cada venda?', 'Sem saber a origem, o investimento em divulgação é chute.']]
+        },
+        {
+          id: 'operacao', nome: 'Operação e atendimento', sub: 'Pedidos, serviços e prazos',
+          titulo: 'Cada pedido com responsável, etapa e prazo.',
+          lead: 'A operação do dia a dia organizada: do pedido à entrega, com o cliente acompanhando.',
+          hoje: [['Pedidos e serviços em grupos de WhatsApp', 'Informação perdida'], ['Tarefas combinadas de boca', 'Ninguém é responsável'], ['Prazo controlado de memória', 'Entrega atrasada'], ['Cliente liga para saber o status', 'Equipe interrompida'], ['Estoque ou material conferido no olho', 'Falta na hora errada']],
+          sistema: [['Pedido registrado com etapas', 'Nada se perde'], ['Responsável em cada etapa', 'Cobrança clara'], ['Alerta de prazo', 'Entrega em dia'], ['Cliente acompanha pelo link', 'Menos ligações'], ['Estoque com alerta de mínimo', 'Compra na hora certa']],
+          kpis: [['Pedidos em andamento', '64', '12 entram hoje', ''], ['Entregues no prazo', '93%', '↑ de 78%', 'up'], ['Atrasados', '4', '2 aguardando cliente', 'dn'], ['Tempo médio de entrega', '3,2 dias', '↓ de 4,6 dias', 'up']],
+          grafico: { titulo: 'Pedidos entregues por mês', a: [180, 194, 188, 205, 214, 231], la: 'Entregues' },
+          lado: { titulo: 'Pedidos por etapa', itens: [['Recebido', '18', 28], ['Em execução', '29', 45], ['Aguardando cliente', '9', 14], ['Atrasado', '4', 6, true]] },
+          lista: { titulo: 'Prazos de hoje', cols: ['Cliente', 'Pedido', 'Responsável'], linhas: [['Cliente Beta', 'Entrega #1042', 'Ana', 'Atrasado', 'a'], ['Cliente Gama', 'Serviço #1047', 'Bruno', 'Em execução', 'p'], ['Cliente Delta', 'Entrega #1039', 'Carla', 'Entregue', 'ok']] },
+          ganhos: [['Nada se perde', 'Todo pedido registrado, fora do grupo de WhatsApp.'], ['Cada um sabe o que fazer', 'Responsável e prazo em cada etapa.'], ['Cliente mais satisfeito', 'Acompanha o pedido sem precisar ligar.'], ['Entrega no prazo', 'Atraso aparece antes de acontecer.']],
+          perguntas: [['Todo pedido ou serviço fica registrado fora do WhatsApp?', 'Pedido em grupo de WhatsApp se perde no meio da conversa.'], ['Cada etapa tem um responsável definido?', 'Sem responsável, a tarefa fica para depois.'], ['Você é avisado antes de um prazo estourar?', 'Atraso descoberto tarde vira cliente insatisfeito.'], ['O cliente acompanha o andamento sem ligar?', 'Ligação de status interrompe quem está produzindo.'], ['Você sabe o que tem em estoque sem conferir na mão?', 'Falta de material na hora errada para a operação.']]
+        },
+        {
+          id: 'gestao', nome: 'Equipe e documentos', sub: 'Tarefas, arquivos e indicadores',
+          titulo: 'A empresa inteira na mesma base de informações.',
+          lead: 'Equipe, documentos e indicadores num lugar só, com acesso de qualquer lugar.',
+          hoje: [['Informação espalhada em vários aplicativos', 'Ninguém acha nada'], ['Documentos em pastas do computador', 'Versão errada'], ['Contratos e vencimentos sem alerta', 'Renovação perdida'], ['Relatório montado à mão no fim do mês', 'Horas perdidas'], ['Dono precisa perguntar para saber', 'Empresa depende dele']],
+          sistema: [['Uma base única para a empresa toda', 'Todos na mesma página'], ['Documentos por cliente e assunto', 'Acha em segundos'], ['Contratos com alerta de vencimento', 'Renova na hora'], ['Indicadores atualizados sozinhos', 'Relatório pronto'], ['Painel do dono no celular', 'Empresa roda sem ele']],
+          kpis: [['Pessoas usando o sistema', '18', 'Em 4 setores', ''], ['Tarefas concluídas no mês', '412', '↑ 15% sobre outubro', 'up'], ['Contratos vencendo em 30 dias', '6', 'Renovar', 'dn'], ['Documentos organizados', '2.380', 'Com cópia de segurança', 'up']],
+          grafico: { titulo: 'Tarefas concluídas por mês', a: [298, 320, 335, 352, 358, 412], la: 'Tarefas' },
+          lado: { titulo: 'Tarefas em aberto por setor', itens: [['Financeiro', '14', 35], ['Comercial', '11', 28], ['Operação', '22', 55, true], ['Administrativo', '6', 15]] },
+          lista: { titulo: 'Contratos e vencimentos', cols: ['Documento', 'Tipo', 'Vence'], linhas: [['Contrato de aluguel', 'Contrato', '12 dias', 'Renovar', 'a'], ['Alvará de funcionamento', 'Licença', '45 dias', 'Agendado', 'p'], ['Seguro da empresa', 'Apólice', 'Março', 'Em dia', 'ok']] },
+          ganhos: [['Uma base só', 'Fim das várias assinaturas que não conversam entre si.'], ['Acha em segundos', 'Cada documento no lugar certo, com versão.'], ['Nenhum vencimento perdido', 'Alerta de contratos, licenças e renovações.'], ['Empresa com autonomia', 'O dono acompanha tudo pelo celular, sem perguntar.']],
+          perguntas: [['As informações da empresa ficam numa base única?', 'Dado espalhado em vários aplicativos gera retrabalho e erro.'], ['Os documentos ficam organizados por cliente ou assunto?', 'Procurar arquivo em pasta e e-mail toma horas da equipe.'], ['Contratos e licenças têm alerta de vencimento?', 'Vencimento esquecido vira multa ou renovação mais cara.'], ['Os relatórios do mês saem sem montar à mão?', 'Relatório manual consome dias e chega atrasado.'], ['Você acompanha a empresa sem precisar perguntar a alguém?', 'Se tudo passa pelo dono, a empresa não cresce sem ele.']]
+        }
+      ]
     }
   ]
 };

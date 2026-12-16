@@ -377,7 +377,7 @@ escrever('diagnostico/index.html', pagina({
       <section class="dg-main"><div class="container">
         <h2>Segmentos</h2>
         <ul class="segs" style="margin-top:1rem">
-          ${NICHOS.map((n) => `<li><a href="/solucoes/${n.slug}/"><strong>${esc(n.nome)}</strong><span>${esc(n.lead)}</span></a></li>`).join('\n          ')}
+          ${NICHOS.map((n) => `<li><a${n.outro ? ' class="segs__outro"' : ''} href="/solucoes/${n.slug}/"><strong>${esc(n.nome)}</strong><span>${esc(n.lead)}</span></a></li>`).join('\n          ')}
         </ul>
         <noscript><p>Ative o JavaScript para fazer o diagnóstico interativo.</p></noscript>
       </div></section>

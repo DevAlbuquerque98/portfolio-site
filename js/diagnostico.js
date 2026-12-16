@@ -55,10 +55,10 @@
       <section class="dg-main">
         <div class="container">
           <h2 id="t-nicho">Qual é o seu negócio?</h2>
-          <p class="dg-sub">Cada segmento tem processos e números próprios.</p>
+          <p class="dg-sub">Cada segmento tem processos e números próprios. Não achou o seu? Escolha "Outro tipo de empresa": o diagnóstico serve para qualquer negócio.</p>
           <div class="dg-nichos" role="group" aria-labelledby="t-nicho">
             ${D.nichos.map((x) => `
-              <button type="button" class="dg-n" data-nicho="${x.id}" aria-pressed="${x.id === estado.nicho}">
+              <button type="button" class="dg-n${x.outro ? ' dg-n--outro' : ''}" data-nicho="${x.id}" aria-pressed="${x.id === estado.nicho}">
                 ${svg(x.icone)}<div><strong>${esc(x.nome)}</strong><span>${esc(x.sub)}</span></div>
               </button>`).join('')}
           </div>
@@ -163,7 +163,7 @@
           </div>
 
           <div class="dg-mais">
-            <a class="link-under" href="${n.pagina}">Ver a solução completa para ${esc(n.nome.toLowerCase())} →</a>
+            <a class="link-under" href="${n.pagina}">${n.outro ? 'Ver como funciona para qualquer empresa' : `Ver a solução completa para ${esc(n.nome.toLowerCase())}`} →</a>
             <button type="button" class="link-under" data-voltar="inicio">Escolher outro negócio</button>
           </div>
         </div>
@@ -180,7 +180,7 @@
     const nota = Object.values(estado.resp).reduce((a, b) => a + b, 0);
     const pontos = s.perguntas.filter((_, i) => estado.resp[i] === 0).map((p) => p[1]).slice(0, 3);
     const leitura = nota <= 1 ? 'O setor depende de esforço manual e de memória.' : nota <= 3 ? 'Existe uma base, mas com buracos que custam dinheiro.' : 'Setor bem organizado: dá para integrar e crescer sem retrabalho.';
-    const msg = `Olá, Matheus! Fiz o diagnóstico: ${n.nome.toLowerCase()}, ${s.nome.toLowerCase()}, nota ${nota} de ${total}. Quero entender como ficaria na minha empresa.`;
+    const msg = `Olá, Matheus! Fiz o diagnóstico: ${n.outro ? 'minha empresa é de outro segmento' : n.nome.toLowerCase()}, ${s.nome.toLowerCase()}, nota ${nota} de ${total}. Quero entender como ficaria na minha empresa.`;
     const chave = `${n.id}/${s.id}/${nota}`;
     if (!enviados.has(chave) && window.maEvento) { enviados.add(chave); window.maEvento('diag', { caso: chave }); }
     return `<div class="dg-lbl">SUA NOTA</div><div class="dg-big">${nota}<small> de ${total}</small></div>
