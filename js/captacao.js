@@ -50,9 +50,23 @@
   const dispositivo = matchMedia('(max-width: 760px)').matches ? 'celular' : 'computador';
   const base = { sessao, para: para || null, dispositivo, pagina: location.pathname };
 
+  // Só conta gente de verdade: o primeiro registro sai depois de um gesto humano
+  // (rolar, tocar, mexer o mouse ou teclar). Robôs e navegadores automáticos não contam.
+  const automatico = navigator.webdriver === true || /headless|bot|crawl|spider|lighthouse|preview/i.test(navigator.userAgent || '');
+  let humano = false;
+  const fila = [];
+  function marcarHumano() {
+    if (humano) return;
+    humano = true;
+    ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart', 'wheel'].forEach((ev) => removeEventListener(ev, marcarHumano, true));
+    fila.splice(0).forEach((f) => enviar(f[0], f[1], f[2]));
+  }
+  ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart', 'wheel'].forEach((ev) => addEventListener(ev, marcarHumano, { capture: true, passive: true }));
+
   function enviar(tipo, extra, beacon) {
-    if (ignorar) return;
-    const corpo = JSON.stringify(Object.assign({ tipo }, base, extra || {}));
+    if (ignorar || automatico) return;
+    if (!humano) { fila.push([tipo, extra, beacon]); return; }
+    const corpo = JSON.stringify(Object.assign({ tipo, humano: true }, base, extra || {}));
     if (beacon && navigator.sendBeacon) {
       navigator.sendBeacon('/api/evento', new Blob([corpo], { type: 'application/json' }));
       return;
@@ -63,6 +77,9 @@
   let origem = null;
   try { if (document.referrer && new URL(document.referrer).host !== location.host) origem = new URL(document.referrer).host; } catch (e) { /* sem origem */ }
   enviar('visita', { origem });
+
+  // Outras páginas (ex.: diagnóstico) registram eventos por aqui.
+  window.maEvento = enviar;
 
   // Tempo na página: conta só enquanto a aba está visível.
   let acumulado = 0;

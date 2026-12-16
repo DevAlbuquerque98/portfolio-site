@@ -83,3 +83,25 @@ Se quiser `matheusalbuquerque.com.br`, registre em **https://registro.br** (cerc
 ## Créditos técnicos
 
 - GSAP + ScrollTrigger (GreenSock) · Lenis (darkroom.engineering) · Ícones Lucide (ISC) · Fontes Inter e Plus Jakarta Sans (Google Fonts).
+
+---
+
+## Páginas por segmento, cases, perguntas e diagnóstico
+
+As páginas em `solucoes/`, `cases/`, `perguntas-frequentes/`, `diagnostico/` e o `sitemap.xml` são **geradas**. Não edite esses HTML à mão:
+
+1. Edite o conteúdo:
+   - segmentos (textos, perguntas, provas): `tools/nichos.mjs`
+   - diagnóstico (setores, mapa do processo, painel, perguntas): `js/diagnostico-dados.js`
+   - cases: `js/dados.js` (o mesmo da home)
+2. Rode `node tools/gerar-paginas.mjs` (Node 18 ou mais novo, sem instalar nada).
+3. Suba as mudanças.
+
+Links diretos do diagnóstico: `/diagnostico/#incorporadora` abre já no negócio, e `/diagnostico/#incorporadora-financeiro` abre no setor. Junte com `?para=empresa` para aparecer no painel com o nome da empresa: `/diagnostico/?para=construtora-alfa#incorporadora-financeiro`.
+
+## Painel de visitas (`/painel`)
+
+- Só registra **pessoas reais no Brasil**: o site só manda a visita depois de um gesto humano (rolar, tocar, mexer o mouse), e o servidor descarta robôs, servidores de nuvem e acessos de fora do Brasil (`functions/_filtro.js`). Visitas antigas que não passam no filtro ficam escondidas.
+- Link personalizado (`?para=`) vale mesmo de fora do Brasil, porque foi você que mandou.
+- Mostra também quem fez o diagnóstico, com negócio, setor e nota, e quais páginas cada visitante viu.
+- O gerador de link personalizado no fim do painel agora deixa escolher a página de destino (home, diagnóstico ou um segmento).

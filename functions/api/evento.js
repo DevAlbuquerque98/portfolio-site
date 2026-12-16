@@ -1,7 +1,8 @@
 // POST /api/evento: registra visita, abertura de case e tempo na página.
 import { garantirTabelas, json, txt, rede, agora } from '../_db.js';
+import { visitaValida } from '../_filtro.js';
 
-const TIPOS = new Set(['visita', 'caso', 'tempo']);
+const TIPOS = new Set(['visita', 'caso', 'tempo', 'diag']);
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ ok: false, erro: 'sem-banco' }, 503);
@@ -15,6 +16,11 @@ export async function onRequestPost({ request, env }) {
   if (!TIPOS.has(tipo)) return json({ ok: false }, 400);
 
   const r = rede(request);
+  // Robôs, nuvem e acessos de fora do Brasil: responde ok e não grava nada.
+  const ua = request.headers.get('user-agent') || '';
+  if (!visitaValida({ pais: r.pais, org: r.org, ua, para: txt(b.para, 80) })) return json({ ok: true });
+  if (b.humano !== true) return json({ ok: true });
+
   const seg = Number.parseInt(b.segundos, 10);
   await garantirTabelas(env.DB);
   await env.DB.prepare(
