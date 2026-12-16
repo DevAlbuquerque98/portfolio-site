@@ -30,6 +30,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/paginas.css" />
 
   <!-- Evita "piscar" do conteúdo antes das animações. Se algo falhar, mostra tudo em 2,5 s. -->
   <script>
@@ -53,6 +54,22 @@
     "knowsAbout": ["Software empresarial", "Sistemas de gestão", "Análise de dados", "Java", "Spring Boot", "Power BI"]
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "@id": "https://ess.dev.br/#empresa",
+    "name": "Matheus Albuquerque · Soluções tecnológicas para empresas",
+    "url": "https://ess.dev.br/",
+    "telephone": "+55-61-99869-3512",
+    "image": "https://ess.dev.br/assets/img/og-image.jpg",
+    "description": "Sistemas de gestão integrada sob medida para empresas do DF: incorporadoras, restaurantes, provedores de internet, imobiliárias, clínicas odontológicas, consultorias de telecom, confeitarias e escritórios de engenharia e arquitetura.",
+    "areaServed": { "@type": "AdministrativeArea", "name": "Distrito Federal" },
+    "address": { "@type": "PostalAddress", "addressLocality": "Brasília", "addressRegion": "DF", "addressCountry": "BR" },
+    "founder": { "@type": "Person", "name": "Matheus Albuquerque" },
+    "sameAs": ["https://www.linkedin.com/in/matheus-albuquerque371"]
+  }
+  </script>
 </head>
 
 <body>
@@ -69,6 +86,8 @@
         <span class="nav__name">Matheus Albuquerque</span>
       </a>
       <nav class="nav__links" aria-label="Seções">
+        <a href="/solucoes/">Soluções</a>
+        <a href="/diagnostico/">Diagnóstico</a>
         <a href="#metodo">Como trabalho</a>
         <a href="#projetos">Cases</a>
         <a href="#experiencia">Experiência</a>
@@ -84,6 +103,8 @@
 
   <div class="menu-mobile" id="menu-mobile" aria-hidden="true">
     <nav aria-label="Menu">
+      <a href="/solucoes/">Soluções</a>
+      <a href="/diagnostico/">Diagnóstico</a>
       <a href="#metodo">Como trabalho</a>
       <a href="#projetos">Cases</a>
       <a href="#experiencia">Experiência</a>
@@ -111,6 +132,7 @@
             </p>
             <div class="hero__ctas" data-hero-fade>
               <a class="btn btn--primary btn--lg" data-whatsapp target="_blank" rel="noopener">Falar no WhatsApp <i data-icon="arrow-right"></i></a>
+              <a href="/diagnostico/" class="link-under">Fazer o diagnóstico grátis</a>
               <a href="#projetos" class="link-under">Ver os cases</a>
               <a href="https://www.linkedin.com/in/matheus-albuquerque371" class="link-under" target="_blank" rel="noopener">LinkedIn <i data-icon="arrow-up-right"></i></a>
             </div>
@@ -160,6 +182,34 @@
           <li><i data-icon="check"></i> Os números chegam atrasados ou ninguém confia neles para decidir.</li>
           <li><i data-icon="check"></i> O sistema pronto do mercado não encaixa no jeito que a sua empresa trabalha.</li>
         </ul>
+      </div>
+    </section>
+
+
+    <!-- =====================================================
+         2c. SOLUÇÕES POR SEGMENTO  (páginas geradas por tools/gerar-paginas.mjs)
+         ===================================================== -->
+    <section class="section" id="solucoes" aria-labelledby="seg-title">
+      <div class="container">
+        <header class="section__head">
+          <div class="kicker">Soluções por segmento</div>
+          <h2 class="section__title" id="seg-title">Gestão integrada feita para o seu tipo de empresa.</h2>
+          <p class="section__lead">Escolha o seu segmento, ou faça o diagnóstico e veja em 2 minutos como fica o setor que mais pesa hoje.</p>
+        </header>
+        <ul class="segs">
+          <li><a href="/solucoes/incorporadoras/"><strong>Incorporadoras e construtoras</strong><span>Sistema de gestão para incorporadoras e construtoras</span></a></li>
+          <li><a href="/solucoes/restaurantes/"><strong>Restaurantes e hamburguerias</strong><span>Totem de autoatendimento e cardápio digital para restaurantes</span></a></li>
+          <li><a href="/solucoes/provedores-de-internet/"><strong>Provedores de internet</strong><span>Sistema de gestão para provedores de internet (SCM)</span></a></li>
+          <li><a href="/solucoes/imobiliarias/"><strong>Imobiliárias</strong><span>Sistema para imobiliárias</span></a></li>
+          <li><a href="/solucoes/clinicas-odontologicas/"><strong>Clínicas odontológicas</strong><span>Sistema de gestão para clínicas odontológicas</span></a></li>
+          <li><a href="/solucoes/consultorias-de-telecom/"><strong>Consultorias de telecom</strong><span>Sistema de gestão para consultorias de telecom e regulatório</span></a></li>
+          <li><a href="/solucoes/confeitarias/"><strong>Confeitarias e cafés</strong><span>Site de encomendas e gestão para confeitarias</span></a></li>
+          <li><a href="/solucoes/engenharia-e-arquitetura/"><strong>Escritórios de engenharia e arquitetura</strong><span>Sistema para escritórios de engenharia e arquitetura</span></a></li>
+        </ul>
+        <div class="segs__cta">
+          <a class="btn btn--primary btn--lg" href="/diagnostico/">Fazer o diagnóstico grátis <i data-icon="arrow-right"></i></a>
+          <a class="link-under" href="/perguntas-frequentes/">Perguntas frequentes</a>
+        </div>
       </div>
     </section>
 
@@ -427,7 +477,7 @@
         <strong>Matheus Albuquerque</strong>
         <span>Engenharia de Software · Soluções Corporativas</span>
       </div>
-      <span class="footer__links">© <span data-year>2026</span> · <a href="privacidade.html">Privacidade</a> · <a href="#inicio" class="footer__top">Voltar ao topo ↑</a></span>
+      <span class="footer__links">© <span data-year>2026</span> · <a href="/solucoes/">Soluções</a> · <a href="/diagnostico/">Diagnóstico</a> · <a href="privacidade.html">Privacidade</a> · <a href="#inicio" class="footer__top">Voltar ao topo ↑</a></span>
     </div>
   </footer>
 

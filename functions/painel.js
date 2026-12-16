@@ -1,6 +1,7 @@
 // GET /painel: painel privado com as empresas que visitaram e os e-mails que liberaram cases.
 // Protegido por senha (variável de ambiente PAINEL_SENHA). Usuário: qualquer um.
 import { garantirTabelas } from './_db.js';
+import { ehDatacenter } from './_filtro.js';
 
 // Redes de provedores de internet, nuvem e celular: não identificam a empresa.
 const PROVEDOR = /\b(vivo|telef[oô]nica|telefonica|claro|net servi|embratel|tim\b|tim s\.?a|oi\b|oi s\.?a|telemar|brasil telecom|brisanet|algar|sky|desktop|ligga|copel|unifique|vero|americanet|giga\+|mob telecom|starlink|space exploration|google|amazon|aws|microsoft|cloudflare|digitalocean|akamai|ovh|hetzner|linode|oracle|apple|facebook|meta platforms|fastly|zscaler|m247|datacamp|private internet|nordvpn|proton|mullvad|choopa|vultr|leaseweb|contabo|hostinger|locaweb|kinghost|ufinet|internet|telecom|telecomunica|provedor|fibra|wireless|banda larga|broadband|cable|mobile|celular|comunica[cç][oõ]es)\b/i;
@@ -31,7 +32,27 @@ const fmtData = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo'
 const data = (iso) => (iso ? fmtData.format(new Date(iso)) : '');
 const tempo = (s) => (!s ? '—' : s < 60 ? `${s}s` : `${Math.floor(s / 60)}min ${s % 60}s`);
 const local = (v) => [v.cidade, v.regiao].filter(Boolean).join(', ') + (v.pais && v.pais !== 'BR' ? ` (${v.pais})` : '');
+const PAGINAS = { '/': 'Início', '/diagnostico/': 'Diagnóstico', '/solucoes/': 'Soluções', '/cases/': 'Cases', '/perguntas-frequentes/': 'Perguntas' };
+const nomePagina = (p) => {
+  const c = String(p || '/').replace(/index\.html$/, '');
+  if (PAGINAS[c]) return PAGINAS[c];
+  const m = c.match(/^\/(solucoes|cases)\/([^/]+)/);
+  return m ? m[2].replace(/-/g, ' ') : c;
+};
 const nomePara = (p) => String(p).replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+const PAGINAS_LINK = [
+  ['/', 'Página inicial'],
+  ['/diagnostico/', 'Diagnóstico (escolhe o negócio)'],
+  ['/solucoes/incorporadoras/', 'Incorporadoras e construtoras'],
+  ['/solucoes/restaurantes/', 'Restaurantes (autoatendimento)'],
+  ['/solucoes/provedores-de-internet/', 'Provedores de internet'],
+  ['/solucoes/imobiliarias/', 'Imobiliárias'],
+  ['/solucoes/clinicas-odontologicas/', 'Clínicas odontológicas'],
+  ['/solucoes/consultorias-de-telecom/', 'Consultorias de telecom'],
+  ['/solucoes/confeitarias/', 'Confeitarias e cafés'],
+  ['/solucoes/engenharia-e-arquitetura/', 'Engenharia e arquitetura'],
+];
 
 const HEAD = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' };
 
@@ -47,26 +68,40 @@ export async function onRequestGet({ request, env }) {
   const desde = new Date(Date.now() - dias * 864e5).toISOString();
 
   await garantirTabelas(env.DB);
-  const [sess, leads] = await Promise.all([
+  const [sess, leads, diag] = await Promise.all([
     env.DB.prepare(
       `SELECT sessao, MIN(ts) inicio, MAX(ts) fim, MAX(para) para, MAX(org) org, MAX(cidade) cidade,
               MAX(regiao) regiao, MAX(pais) pais, MAX(dispositivo) dispositivo, MAX(segundos) segundos,
-              GROUP_CONCAT(DISTINCT caso) casos, MAX(origem) origem
-       FROM eventos WHERE ts >= ?1 GROUP BY sessao ORDER BY fim DESC LIMIT 2000`
+              GROUP_CONCAT(DISTINCT CASE WHEN tipo = 'caso' THEN caso END) casos, MAX(origem) origem,
+              GROUP_CONCAT(DISTINCT pagina) paginas
+       FROM eventos WHERE ts >= ?1 GROUP BY sessao ORDER BY fim DESC LIMIT 3000`
     ).bind(desde).all(),
     env.DB.prepare(`SELECT * FROM leads WHERE ts >= ?1 ORDER BY ts DESC LIMIT 500`).bind(desde).all(),
+    env.DB.prepare(
+      `SELECT ts, caso, para, org, cidade, regiao, pais FROM eventos WHERE tipo = 'diag' AND ts >= ?1 ORDER BY ts DESC LIMIT 500`
+    ).bind(desde).all(),
   ]);
+
+  // Só gente de verdade no Brasil: tira servidores de nuvem e acessos de fora
+  // (vale também para visitas antigas, gravadas antes do filtro existir).
+  const real = (v) => !ehDatacenter(v.org) && (v.para || v.pais === 'BR');
+  const sessoes = (sess.results || []).filter(real);
+  const descartadas = (sess.results || []).length - sessoes.length;
+  const diags = (diag.results || []).filter(real).map((d) => {
+    const [nicho, setor, nota] = String(d.caso || '').split('/');
+    return { ...d, nicho, setor, nota };
+  });
 
   // Agrupa as visitas por empresa: primeiro o link personalizado (?para=), depois a rede.
   const grupos = new Map();
-  for (const s of sess.results || []) {
+  for (const s of sessoes) {
     const provedor = !s.para && (!s.org || PROVEDOR.test(s.org));
     const chave = s.para ? `para:${s.para.toLowerCase()}` : provedor ? `prov:${s.org || '?'}` : `org:${s.org}`;
     if (!grupos.has(chave)) {
       grupos.set(chave, {
         nome: s.para ? nomePara(s.para) : s.org || 'Rede não identificada',
         via: s.para ? 'link' : provedor ? 'provedor' : 'rede',
-        visitas: 0, casos: new Set(), seg: 0, ultima: s.fim, locais: new Set(), orgs: new Set(),
+        visitas: 0, casos: new Set(), paginas: new Set(), seg: 0, ultima: s.fim, locais: new Set(), orgs: new Set(),
       });
     }
     const g = grupos.get(chave);
@@ -74,6 +109,7 @@ export async function onRequestGet({ request, env }) {
     g.seg += s.segundos || 0;
     if (s.fim > g.ultima) g.ultima = s.fim;
     (s.casos || '').split(',').filter(Boolean).forEach((c) => g.casos.add(c));
+    (s.paginas || '').split(',').filter(Boolean).forEach((p) => g.paginas.add(nomePagina(p)));
     const l = local(s);
     if (l) g.locais.add(l);
     if (s.org) g.orgs.add(s.org);
@@ -81,14 +117,14 @@ export async function onRequestGet({ request, env }) {
   const lista = [...grupos.values()].sort((a, b) => (a.ultima < b.ultima ? 1 : -1));
   const empresas = lista.filter((g) => g.via !== 'provedor');
   const provedores = lista.filter((g) => g.via === 'provedor');
-  const totalVisitas = (sess.results || []).length;
+  const totalVisitas = sessoes.length;
 
   const linhaEmpresa = (g) => `
     <tr>
       <td><strong>${esc(g.nome)}</strong>${g.via === 'link' ? ' <span class="tag tag--gold">link</span>' : ''}
         ${g.via === 'link' && g.orgs.size ? `<small>rede: ${esc([...g.orgs].join(', '))}</small>` : ''}</td>
       <td>${g.visitas}</td>
-      <td>${g.casos.size ? esc([...g.casos].join(', ')) : '—'}</td>
+      <td>${esc([...g.paginas].slice(0, 4).join(', ')) || '—'}${g.casos.size ? `<small>cases: ${esc([...g.casos].join(', '))}</small>` : ''}</td>
       <td>${tempo(g.seg)}</td>
       <td>${esc([...g.locais].slice(0, 3).join(' · ')) || '—'}</td>
       <td>${data(g.ultima)}</td>
@@ -113,6 +149,7 @@ export async function onRequestGet({ request, env }) {
   .tag--gold{background:var(--gold);color:var(--navy)}.vazio{padding:16px;color:var(--muted)}
   .filtros a{color:var(--ink);margin-right:12px}.filtros a.on{font-weight:700;color:var(--gold)}
   .gerar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+  .gerar select{padding:8px 10px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff}
   .gerar input{flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;font:inherit}
   .gerar button{padding:8px 14px;border:0;border-radius:4px;background:var(--gold);color:var(--navy);font-weight:700;cursor:pointer}
   .gerar code{display:block;width:100%;word-break:break-all;color:var(--muted)}
@@ -122,11 +159,18 @@ export async function onRequestGet({ request, env }) {
 <main>
   <p class="filtros">Período: ${[7, 30, 90, 365].map((d) => `<a href="?dias=${d}" class="${d === dias ? 'on' : ''}">${d} dias</a>`).join('')}</p>
   <div class="cards">
-    <div class="card"><strong>${totalVisitas}</strong><span>visitas</span></div>
+    <div class="card"><strong>${totalVisitas}</strong><span>visitas de pessoas reais</span></div>
+    <div class="card"><strong>${diags.length}</strong><span>diagnósticos feitos</span></div>
     <div class="card"><strong>${empresas.length}</strong><span>empresas identificadas</span></div>
     <div class="card"><strong>${(leads.results || []).length}</strong><span>e-mails que liberaram cases</span></div>
-    <div class="card"><strong>${provedores.reduce((n, g) => n + g.visitas, 0)}</strong><span>visitas de internet residencial ou celular</span></div>
+    <div class="card"><strong>${provedores.reduce((n, g) => n + g.visitas, 0)}</strong><span>pessoas em internet de casa ou celular</span></div>
   </div>
+  <p class="nota">Robôs, servidores de nuvem e acessos de fora do Brasil são descartados automaticamente${descartadas ? ` (${descartadas} acessos antigos escondidos neste período)` : ''}. Só conta quem rolou a página, tocou ou mexeu o mouse.</p>
+
+  <h2>Diagnósticos feitos</h2>
+  <div class="scroll">${diags.length ? `<table><thead><tr><th>Quando</th><th>Negócio</th><th>Setor</th><th>Nota</th><th>Empresa ou rede</th><th>Local</th></tr></thead><tbody>
+    ${diags.map((d) => `<tr><td>${data(d.ts)}</td><td><strong>${esc(d.nicho)}</strong></td><td>${esc(d.setor)}</td><td><strong>${esc(d.nota)}</strong> de 5</td><td>${d.para ? `<span class="tag tag--gold">${esc(nomePara(d.para))}</span>` : esc(d.org || '—')}</td><td>${esc(local(d)) || '—'}</td></tr>`).join('')}
+  </tbody></table>` : '<p class="vazio">Ninguém terminou o diagnóstico ainda.</p>'}</div>
 
   <h2>E-mails que liberaram cases</h2>
   <div class="scroll">${(leads.results || []).length ? `<table><thead><tr><th>Nome</th><th>E-mail</th><th>Empresa</th><th>Case</th><th>Local</th><th>Quando</th></tr></thead><tbody>
@@ -134,18 +178,19 @@ export async function onRequestGet({ request, env }) {
   </tbody></table>` : '<p class="vazio">Ninguém liberou um case ainda.</p>'}</div>
 
   <h2>Empresas que visitaram</h2>
-  <div class="scroll">${empresas.length ? `<table><thead><tr><th>Empresa</th><th>Visitas</th><th>Cases abertos</th><th>Tempo total</th><th>Local</th><th>Última visita</th></tr></thead><tbody>
+  <div class="scroll">${empresas.length ? `<table><thead><tr><th>Empresa</th><th>Visitas</th><th>Páginas vistas</th><th>Tempo total</th><th>Local</th><th>Última visita</th></tr></thead><tbody>
     ${empresas.map(linhaEmpresa).join('')}</tbody></table>` : '<p class="vazio">Nenhuma empresa identificada ainda. Visitas de links personalizados e de redes próprias de empresas aparecem aqui.</p>'}</div>
   <p class="nota">"link" = veio pelo seu link personalizado (?para=). Sem a etiqueta, a empresa foi reconhecida pela rede de internet dela, o que só acontece com empresas e órgãos que têm rede própria.</p>
 
-  <h2>Internet residencial, celular e nuvem</h2>
-  <details><summary>${provedores.length} redes (${provedores.reduce((n, g) => n + g.visitas, 0)} visitas). Não dá para saber a empresa por aqui.</summary>
-  <div class="scroll">${provedores.length ? `<table><thead><tr><th>Rede</th><th>Visitas</th><th>Cases abertos</th><th>Tempo total</th><th>Local</th><th>Última visita</th></tr></thead><tbody>
+  <h2>Pessoas em internet de casa ou celular</h2>
+  <details open><summary>${provedores.length} redes (${provedores.reduce((n, g) => n + g.visitas, 0)} visitas). São pessoas reais, mas a rede não diz a empresa.</summary>
+  <div class="scroll">${provedores.length ? `<table><thead><tr><th>Rede</th><th>Visitas</th><th>Páginas vistas</th><th>Tempo total</th><th>Local</th><th>Última visita</th></tr></thead><tbody>
     ${provedores.map(linhaEmpresa).join('')}</tbody></table>` : '<p class="vazio">Nada por aqui.</p>'}</div></details>
 
   <h2>Criar link personalizado</h2>
   <div class="gerar">
     <input id="emp" placeholder="Nome da empresa, ex.: Construtora Alfa" />
+    <select id="pg">${PAGINAS_LINK.map((p) => `<option value="${p[0]}">${esc(p[1])}</option>`).join('')}</select>
     <button type="button" id="btn">Gerar link</button>
     <code id="out"></code>
   </div>
@@ -156,7 +201,8 @@ export async function onRequestGet({ request, env }) {
   document.getElementById('btn').onclick = function () {
     var v = document.getElementById('emp').value.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (!v) return;
-    var link = location.origin + '/?para=' + v;
+    var pg = document.getElementById('pg').value;
+    var link = location.origin + pg + '?para=' + v;
     var out = document.getElementById('out');
     out.textContent = link;
     if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { out.textContent = link + '  (copiado)'; });
