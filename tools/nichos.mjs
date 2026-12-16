@@ -255,6 +255,38 @@ export const NICHOS = [
       ['Quanto custa?', 'Depende dos módulos da primeira fase. Depois de um Raio-X de 20 minutos do escritório você recebe uma proposta com valor fechado.'],
       FAQ_DADOS
     ]
+  },
+  {
+    slug: 'outros-segmentos', diag: 'outro', nome: 'Outros segmentos', curto: 'qualquer tipo de empresa', outro: true,
+    title: 'Sistema de gestão sob medida para qualquer tipo de empresa no DF',
+    desc: 'Gestão integrada sob medida para empresas de qualquer segmento no DF: comércio, serviços ou indústria. Financeiro, comercial, operação, equipe e documentos numa base só, desenhados a partir dos seus processos.',
+    h1: 'Sistema sob medida para qualquer tipo de empresa.',
+    lead: 'Não importa o seu ramo: eu mapeio como a sua empresa funciona e entrego financeiro, comercial, operação e documentos numa base só, do jeito que você trabalha.',
+    wa: 'Olá, Matheus! Minha empresa é de outro segmento e quero entender como ficaria a gestão integrada aqui.',
+    sinais: [
+      'Cada setor usa uma ferramenta diferente e nenhuma conversa com a outra.',
+      'Informação importante vive em planilhas e grupos de WhatsApp.',
+      'Para saber como a empresa está, você precisa perguntar a alguém.',
+      'Sistema pronto não se encaixa no jeito que a sua empresa trabalha.'
+    ],
+    ganhos: [
+      ['Feito para o seu processo', 'O sistema se adapta à empresa, não o contrário.'],
+      ['Uma base única de informações', 'Financeiro, comercial, operação e documentos falando a mesma língua.'],
+      ['Decisão com número', 'Painel com caixa, vendas e operação atualizado em tempo real.'],
+      ['Empresa com autonomia', 'Processos registrados, sem depender da memória de ninguém.']
+    ],
+    extra: 'Já atendi incorporadoras, consultorias, restaurantes e órgãos públicos. O método é o mesmo para qualquer ramo: primeiro entendo e mapeio os processos, depois desenvolvo o sistema por etapas, começando pelo setor que mais pesa.',
+    prova: {
+      titulo: 'Método testado em empresas de ramos diferentes.',
+      texto: ['Trabalhei dentro de uma incorporadora do DF automatizando obras, finanças e projetos, participei da gestão integrada de uma consultoria de Brasília e hoje desenvolvo sistemas de abrangência nacional no Exército Brasileiro.', 'O que muda de um ramo para outro são os processos. É por isso que tudo começa pelo mapeamento.'],
+      nums: [['47', 'processos mapeados numa só empresa'], ['1 base', 'para todos os setores'], ['Por etapas', 'sem parar a operação']],
+      link: ['/cases/', 'Ver os cases']
+    },
+    faq: [
+      ['Vocês atendem o meu segmento?', 'Muito provavelmente sim. O sistema é feito sob medida a partir do mapeamento dos seus processos, então serve para comércio, serviços ou indústria.'],
+      ['Preciso trocar tudo de uma vez?', 'Não. Começamos pelo setor que mais pesa hoje e os outros entram por etapas, sem parar a operação.'],
+      FAQ_DADOS
+    ]
   }
 ];
 
