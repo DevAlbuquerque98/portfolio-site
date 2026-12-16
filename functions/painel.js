@@ -57,6 +57,8 @@ const PAGINAS_LINK = [
 
 const HEAD = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' };
 
+const CONTAR_DESDE = '2026-12-16T15:25:00.000Z';
+
 export async function onRequestGet({ request, env }) {
   if (!env.PAINEL_SENHA) return new Response('Painel desligado: defina a variável PAINEL_SENHA no Cloudflare.', { status: 503, headers: HEAD });
   if (!autorizado(request, env.PAINEL_SENHA)) {
@@ -66,7 +68,9 @@ export async function onRequestGet({ request, env }) {
 
   const url = new URL(request.url);
   const dias = Math.min(Math.max(parseInt(url.searchParams.get('dias') || '30', 10) || 30, 1), 365);
-  const desde = new Date(Date.now() - dias * 864e5).toISOString();
+  // Painel zerado em 16/12/2026 às 12:25 (Brasília), a pedido do Matheus:
+  // nada antes disso aparece. O histórico antigo continua guardado no banco.
+  const desde = [new Date(Date.now() - dias * 864e5).toISOString(), CONTAR_DESDE].sort()[1];
 
   await garantirTabelas(env.DB);
   const [sess, leads, diag] = await Promise.all([
@@ -156,7 +160,7 @@ export async function onRequestGet({ request, env }) {
   .gerar code{display:block;width:100%;word-break:break-all;color:var(--muted)}
   details{margin-top:8px}summary{cursor:pointer;color:var(--muted)}p.nota{color:var(--muted);font-size:.85rem}
 </style></head><body>
-<header><h1>Quem visitou o portfólio</h1><p>Últimos ${dias} dias · horário de Brasília</p></header>
+<header><h1>Quem visitou o portfólio</h1><p>Últimos ${dias} dias · contando a partir de 16/12/2026, 12:25 · horário de Brasília</p></header>
 <main>
   <p class="filtros">Período: ${[7, 30, 90, 365].map((d) => `<a href="?dias=${d}" class="${d === dias ? 'on' : ''}">${d} dias</a>`).join('')}</p>
   <div class="cards">
