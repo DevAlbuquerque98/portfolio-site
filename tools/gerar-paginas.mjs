@@ -386,6 +386,30 @@ escrever('diagnostico/index.html', pagina({
   ld: [{ '@type': 'WebApplication', name: 'Diagnóstico de Gestão Integrada', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' }, url: `${SITE}/diagnostico/` }],
 }));
 
+/* ---------- 404 ----------
+   Sem este arquivo, a Cloudflare devolve a página inicial (status 200) para
+   qualquer endereço errado, e o Google lê isso como conteúdo duplicado. */
+escrever('404.html', pagina({
+  caminho: '/404.html',
+  title: 'Página não encontrada · Matheus Albuquerque',
+  desc: 'Esta página não existe. Veja as soluções por segmento ou faça o diagnóstico gratuito.',
+  wa: 'Olá, Matheus! Vim pelo site e quero conversar.',
+  robots: 'noindex, follow',
+  corpo: `
+    <section class="pg-hero hero">
+      <div class="container">
+        <div class="kicker">Erro 404</div>
+        <h1>Esta página não existe.</h1>
+        <p class="pg-hero__lead">O endereço pode ter mudado. Escolha um caminho abaixo.</p>
+        <div class="pg-hero__ctas">
+          <a class="btn btn--primary btn--lg" href="/diagnostico/">Fazer o diagnóstico grátis →</a>
+          <a class="link-under" href="/solucoes/">Ver soluções por segmento</a>
+          <a class="link-under" href="/">Ir para o início</a>
+        </div>
+      </div>
+    </section>`
+}));
+
 /* ---------- sitemap ---------- */
 writeFileSync(join(RAIZ, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
